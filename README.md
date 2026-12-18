@@ -1,44 +1,36 @@
 # Creator Interaction Hub
 
-Creator Interaction Hub is a lightweight audience interactions tool that runs alongside an existing livestream.
-It helps creators organise audience questions and polls; it is
-not a streaming platform or a replacement for livestream chat.
+Docker-runnable audience Q&A companion for livestream creators, with moderation, polls, and live updates. Not a streaming platform or a chat replacement.
 
-The application supports creator self-registration and login, event
-management, audience question submission, moderation, polls, and public
-approved-question display. Moderators receive real-time new-question
-notifications. Open audience pages receive question, event, and poll update
-notifications and reload authoritative data through REST.
+## Screenshots
 
-Audiences do not need accounts. Poll votes use a browser-generated key stored
-in local storage to discourage repeat votes in the same browser; clearing
-storage or switching devices bypasses this check.
+| Creator dashboard | Moderation queue |
+|---|---|
+| ![Creator dashboard](docs/screenshots/creator-dashboard.png) | ![Moderation queue](docs/screenshots/moderation-queue.png) |
 
-The frontend uses modular plain CSS and locally bundled Inter, Space Grotesk,
-and JetBrains Mono fonts. It does not use Tailwind CSS or a component library;
-see [frontend_design.md](./docs/frontend_design.md) for the visual rules.
+| Public audience page | Poll results |
+|---|---|
+| ![Public audience page](docs/screenshots/audience-view-question-and-polls.png) | ![Poll results](docs/screenshots/poll-and-pollcreation.png) |
 
-## Submission overview
+## Features
 
-- [Quick start](./docs/submission-quickstart.md) — clone and run the project.
-- [User guide](./docs/user-guide.md) — creator and audience walkthroughs.
-- [AI-assisted workflow](./docs/ai-workflow.md) — roles, review process, and time estimate.
-- [Architecture overview](./docs/architecture-overview.md) — diagram and key decisions.
+- **Creator registration and login** — self-service accounts with JWT access tokens.
+- **Event management** — create events and move them through `DRAFT → ACTIVE → ENDED`.
+- **Audience question submission** — viewers submit questions without creating an account; only active events accept new questions.
+- **Moderation** — approve, reject, or mark questions as answered from a protected moderator queue.
+- **Public approved-question display** — audiences see only approved or answered questions for a public event code.
+- **Real-time notifications** — Socket.IO pushes new-question alerts to moderators and update events to public pages.
+- **Polls with duplicate-vote discouragement** — create polls with 2–6 options, one active poll per event, browser-issued voter key to discourage repeat votes in the same browser.
 
-## Prerequisites
+## Quick start
+
+### Prerequisites
 
 - Docker Engine or Docker Desktop with Docker Compose
 - Node.js 22 or newer and npm, for running checks outside Docker
 - PostgreSQL 17, if running the backend or integration tests outside Docker
 
-## Environment configuration
-
-Copy `.env.example` to `.env` and replace the placeholder values for
-`POSTGRES_PASSWORD`, `PGPASSWORD`, `JWT_SECRET`, and `SEED_CREATOR_PASSWORD`.
-Use a unique random JWT secret of at least 32 characters. The sample creator is
-for local evaluation only; do not reuse these credentials outside development.
-`PG*` variables configure a locally installed PostgreSQL server; Compose
-overrides them to connect to its `db` service.
+### Environment configuration
 
 | Variable | Purpose | Default in example |
 | --- | --- | --- |
@@ -53,6 +45,9 @@ overrides them to connect to its `db` service.
 | `SEED_CREATOR_USERNAME` | Local demo creator username | `demo_creator` |
 | `SEED_CREATOR_PASSWORD` | Local demo creator password | Replace before starting |
 | `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` | Local PostgreSQL connection; Compose overrides these | See `.env.example` |
+
+
+Use a unique random JWT secret of at least 32 characters. The sample creator is for local evaluation only; do not reuse these credentials outside development. `PG*` variables configure a locally installed PostgreSQL server; Compose overrides them to connect to its `db` service.
 
 ## Start the application
 
@@ -133,5 +128,56 @@ npm run build --prefix frontend
 ```
 
 Frontend tests use Vitest and React Testing Library. Creator access tokens are
-kept in memory and are cleared when the page reloads; after the 15-minute token
-expiry, sign in again.
+kept in memory and are cleared when the page reloads; after the 15-minute token expiry, sign in again.
+
+## How it works / Architecture
+
+Creator Interaction Hub is a modular monolith: a single deployable backend service with separate route, service, middleware, and database layers, plus a separate React frontend application. Data persists in PostgreSQL; real-time notifications use Socket.IO layered on top of the REST API.
+
+- [Architecture overview](./docs/architecture-overview.md) — diagram and key decisions.
+- [AI-assisted workflow](./docs/ai-workflow.md) — development roles, review process, and time estimate.
+
+The stack is React + TypeScript (Vite) for the frontend and Node.js + Express + TypeScript for the backend, with PostgreSQL as the database and Socket.IO for real-time updates.
+
+## API summary
+
+**Authentication**
+- `POST /auth/register` — create a creator account.
+- `POST /auth/login` — receive a JWT bearer token (15-minute expiry, no refresh endpoint).
+
+**Events (creator, bearer token required)**
+- `POST /events` — create an event (starts in `DRAFT`).
+- `GET /events` — list the creator's events.
+- `GET /events/:id` — get one event.
+- `PATCH /events/:id/status` — transition `DRAFT → ACTIVE → ENDED`.
+
+**Questions (creator moderation, bearer token required)**
+- `GET /events/:id/questions` — list questions for moderation.
+- `PATCH /questions/:id/status` — set `PENDING → APPROVED`, `PENDING → REJECTED`, or `APPROVED → ANSWERED`.
+
+**Public questions (no auth)**
+- `GET /public/events/:publicCode` — public event details.
+- `POST /public/events/:publicCode/questions` — submit a question (active events only).
+- `GET /public/events/:publicCode/questions` — list approved/answered questions.
+
+**Polls (creator, bearer token required)**
+- `POST /events/:id/polls` — create a poll with 2–6 options.
+- `GET /events/:id/polls` — list polls for an event.
+- `PATCH /polls/:id/status` — activate or close a poll (one active poll per event).
+- `POST /polls/:id/votes` — cast a vote (browser-issued voter key discourages duplicates).
+
+**Public polls (no auth)**
+- `GET /public/events/:publicCode/polls` — list polls and results for a public event.
+
+Allowed question status transitions: `PENDING → APPROVED`, `PENDING → REJECTED`, `APPROVED → ANSWERED`. No arbitrary status changes are permitted.
+
+## Limitations
+
+- Poll duplicate-vote prevention is localStorage-based and browser-specific; clearing storage or switching devices bypasses it. It is a deterrent, not reliable identity verification.
+- Rate limiting is in-memory and per backend instance; counters reset when the backend restarts.
+- Access tokens are held in memory with a 15-minute expiry and there is no refresh-token endpoint.
+- There is no email verification or account recovery flow.
+
+## License
+
+[MIT License](./LICENSE)
