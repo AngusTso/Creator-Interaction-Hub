@@ -1,4 +1,5 @@
 # Creator Interaction Hub
+[![CI](https://github.com/AngusTso/Creator-Interaction-Hub/actions/workflows/ci.yml/badge.svg)](https://github.com/AngusTso/Creator-Interaction-Hub/actions/workflows/ci.yml)
 
 Docker-runnable audience Q&A companion for livestream creators, with moderation, polls, and live updates. Not a streaming platform or a chat replacement.
 
