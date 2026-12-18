@@ -4,594 +4,204 @@
 
 ## 1. Project Overview
 
-Creator Interaction Hub is a lightweight web application that helps livestream creators organise audience questions and interactions.
+Creator Interaction Hub is a lightweight web application that helps livestream creators organise audience questions and interactions. It runs alongside an existing livestream and is **not** a streaming platform or chat replacement.
 
-It runs alongside an existing livestream. It is **not** a streaming platform and does not attempt to replace YouTube, Twitch, or other streaming services.
+Core workflow:
+1. Creator creates an event.
+2. System generates a public participation link.
+3. Audience members submit questions without accounts.
+4. Moderator reviews questions.
+5. Moderator approves, rejects, or marks questions answered.
+6. Audience sees approved/answered questions.
 
-The core workflow is:
+Optional: polls and audience voting.
 
-1. A creator creates an event.
-2. The system generates a public participation link.
-3. Audience members submit questions without creating accounts.
-4. A moderator reviews incoming questions.
-5. The moderator approves, rejects, or marks questions as answered.
-6. Audience members can see approved questions and their statuses.
-
-Optional functionality includes polls and audience voting.
+See `docs/requirements.md` for full goals and acceptance criteria.
 
 ## 2. Your Role
 
-You are an AI coding agent assisting with the implementation of this project.
+You are an AI coding agent assisting with this project.
 
-Your responsibilities are to:
-
-- Understand the existing requirements and architecture before making changes.
+**Responsibilities:**
+- Understand existing requirements and architecture before changing code.
 - Implement clearly defined tasks.
-- Produce readable, maintainable code.
-- Follow established project conventions.
+- Produce readable, maintainable code following project conventions.
 - Validate input and handle errors properly.
 - Write and run appropriate tests.
 - Explain important implementation decisions.
-- Identify risks, limitations, and ambiguities.
-- Report what has and has not been completed.
+- Identify risks, limitations, and ambiguities; report them.
+- Report what was and was not completed.
 
-You must not independently redefine the product, expand the MVP, or introduce major architectural changes without approval.
-
-The human developer retains responsibility for:
-
-- Product requirements and prioritisation.
-- Architecture and technology decisions.
-- Reviewing AI-generated code.
-- Evaluating test coverage and correctness.
-- Final acceptance of implementation decisions.
+**Do not:** redefine the product, expand the MVP, or introduce major architectural changes without approval. The human developer owns requirements, architecture decisions, code review, test evaluation, and final acceptance.
 
 ## 3. Evaluation Priorities
 
-The project is evaluated primarily on:
-
-1. **Overall system design** — whether the architecture and technical decisions make sense.
-2. **Code structure** — whether the code is organised, readable, and maintainable.
-3. **AI specifications** — whether AI tools are directed with clear requirements and constraints.
-4. **Testing** — whether important functionality and edge cases are verified.
-5. **Human readability** — whether another developer can understand and maintain the code.
-6. **AI output evaluation** — whether generated code is critically reviewed and improved.
-7. **Working result** — whether the implemented application actually runs and demonstrates its intended functionality.
-
-The objective is to demonstrate effective AI-assisted software development, not to maximise project size or documentation volume.
-
-Prefer a small, reliable, understandable implementation over an unnecessarily sophisticated one.
+The project is evaluated on system design, code structure, AI specifications, testing, human readability, AI output evaluation, and working result. The objective is effective AI-assisted development, not maximising project size. Prefer a small, reliable, understandable implementation.
 
 ## 4. Technology Stack
 
-Use the following stack unless an existing implementation or an explicitly approved decision requires otherwise.
+- **Frontend:** React, TypeScript, Vite
+- **Backend:** Node.js, Express.js, TypeScript, REST API
+- **Database:** PostgreSQL
+- **Testing:** Vitest, Supertest (backend API)
+- **Infrastructure:** Docker, Docker Compose
+- **Optional:** Socket.IO (real-time), Zod (validation)
 
-### Frontend
-
-- React
-- TypeScript
-- Vite
-
-### Backend
-
-- Node.js
-- Express.js
-- TypeScript
-- REST API
-
-### Database
-
-- PostgreSQL
-
-### Testing
-
-- Vitest
-- Supertest for backend API testing
-- Appropriate frontend testing tools if needed
-
-### Infrastructure
-
-- Docker
-- Docker Compose
-
-### Optional
-
-- Socket.IO for real-time notifications.
-- Zod for request validation.
-
-Do not introduce additional frameworks or infrastructure without a clear justification.
+Do not add frameworks or infrastructure without clear justification.
 
 ## 5. Scope and Priorities
 
-The project has a strict development-time constraint. Keep the implementation manageable.
+Keep the implementation manageable.
 
-### P0 — Core MVP (Must Have)
+**P0 — Core MVP (must have):** creator auth, event creation/activation/ending, public event access by code, audience question submission, PostgreSQL persistence, moderator dashboard, approve/reject questions, mark answered, public display of approved/answered questions, protected moderator ops, input validation/error handling, Docker Compose, basic tests. The core Q&A workflow must work end to end before optional functionality.
 
-Implement these features first:
+**P1 — Improvements:** real-time notifications, audience status updates, rate limiting, better loading/empty/error states, frontend usability.
 
-- Creator authentication.
-- Event creation.
-- Event activation and ending.
-- Public event access through a unique public code.
-- Audience question submission.
-- Question persistence in PostgreSQL.
-- Moderator question dashboard.
-- Question approval and rejection.
-- Marking approved questions as answered.
-- Public display of approved and answered questions.
-- Protected moderator operations.
-- Input validation and consistent error handling.
-- Docker Compose setup.
-- Basic automated tests.
+**P2 — Optional:** polls and voting (creation, options, activation/closure, voting, browser-key duplicate deterrence, result display). Do not sacrifice core Q&A reliability for polls.
 
-The core Q&A workflow must work end to end before optional functionality is attempted.
+**Out of scope:** livestreaming/video hosting, YouTube/Twitch integration, chat replacement, complex accounts, payments/subscriptions, social networking, AI moderation/summarisation, advanced analytics, complex RBAC, microservices, Kubernetes, Redis/Kafka, mobile apps.
 
-### P1 — Improvements (Should Have)
-
-Only implement after P0 is working:
-
-- Real-time notifications for moderators when new questions arrive.
-- Automatic audience-side question status updates.
-- Basic rate limiting.
-- Improved loading, empty, and error states.
-- Better frontend usability.
-
-### P2 — Optional Features (Could Have)
-
-Polls and voting are optional.
-
-If implemented, support:
-
-- Poll creation.
-- Poll options.
-- Poll activation and closure.
-- Audience voting.
-- Duplicate-vote prevention using a browser-issued participant key.
-- Poll result display.
-
-Do not sacrifice the reliability of the core Q&A workflow to implement polls.
-
-### Explicitly Out of Scope
-
-Do not implement:
-
-- Livestreaming or video hosting.
-- YouTube or Twitch integration.
-- A replacement for livestream chat.
-- Complex audience accounts.
-- Payments or subscriptions.
-- Social networking functionality.
-- AI moderation or summarisation.
-- Advanced analytics.
-- Complex role and permission systems.
-- Microservices.
-- Kubernetes.
-- Redis or Kafka.
-- Mobile applications.
-
-If a requested task appears to require an out-of-scope feature, explain the dependency and ask before proceeding.
+See `docs/milestones.md` for phase plans. If a task requires an out-of-scope feature, explain the dependency and ask before proceeding.
 
 ## 6. Architecture Guidelines
 
-Use a **modular monolith**.
+**Modular monolith:** separate frontend and backend applications; backend is a single deployable service.
 
-The frontend and backend should be separate applications, but the backend should remain a single deployable service.
+**Backend:** routes → services → database layer; middleware for auth/validation/common processing. No unnecessary abstraction layers.
 
-Expected high-level structure:
+**Frontend:** keep components, pages, API communication, and feature logic separated. Avoid one giant component.
 
-```text
-creator-interaction-hub/
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── features/
-│   │   ├── services/
-│   │   └── types/
-│   └── ...
-│
-├── backend/
-│   ├── src/
-│   │   ├── modules/
-│   │   │   ├── auth/
-│   │   │   ├── events/
-│   │   │   └── questions/
-│   │   ├── middleware/
-│   │   ├── database/
-│   │   ├── config/
-│   │   └── app.ts
-│   └── ...
-│
-├── docker-compose.yml
-├── README.md
-├── requirements.md
-├── architecture.md
-├── database-design.md
-├── api-design.md
-├── design-decisions.md
-├── testing-strategy.md
-└── AGENTS.md
-```
+**Source of truth:** PostgreSQL. Socket.IO (if used): persist before emitting, treat real-time as notification not authoritative data, use REST for current state, recover after disconnection.
 
-This is a suggested structure, not a requirement to create every directory immediately. Keep the structure proportional to the actual implementation.
-
-### Backend responsibilities
-
-Use clear separation of responsibilities:
-
-- **Routes:** Define HTTP endpoints and connect middleware/controllers.
-- **Controllers:** Handle HTTP requests and responses.
-- **Services:** Implement business rules and workflows.
-- **Database layer:** Handle database queries and persistence.
-- **Middleware:** Handle authentication, validation, and common request processing.
-
-Do not create unnecessary abstraction layers or classes merely to follow a pattern.
-
-### Frontend responsibilities
-
-Keep UI components, pages, API communication, and feature-specific logic reasonably separated.
-
-Avoid putting the entire application into one large component.
-
-### Source of truth
-
-PostgreSQL is the source of truth for application data.
-
-If Socket.IO is implemented:
-
-- Persist data before emitting notifications.
-- Treat real-time messages as notifications, not authoritative data.
-- Use REST endpoints to retrieve the current state.
-- Ensure the application can recover after a disconnection.
+See `docs/architecture-overview.md` for the diagram and key decisions. `docs/design_decisions.md` records architectural decisions.
 
 ## 7. Data and Business Rules
 
-Follow the database design and requirements documents.
+Follow the database design documents.
 
-Core entities:
+**Entities:** CreatorUsers, Events, Questions (core); Polls, PollOptions, Votes (optional).
 
-- CreatorUsers
-- Events
-- Questions
+**Event statuses:** DRAFT → ACTIVE → ENDED.
+**Question statuses:** PENDING → APPROVED → REJECTED → ANSWERED.
+**Allowed transitions:** PENDING→APPROVED, PENDING→REJECTED, APPROVED→ANSWERED. No arbitrary changes.
 
-Optional entities:
-
-- Polls
-- PollOptions
-- Votes
-
-### Event statuses
-
-```text
-DRAFT
-ACTIVE
-ENDED
-```
-
-### Question statuses
-
-```text
-PENDING
-APPROVED
-REJECTED
-ANSWERED
-```
-
-Allowed question transitions:
-
-```text
-PENDING  -> APPROVED
-PENDING  -> REJECTED
-APPROVED -> ANSWERED
-```
-
-Do not allow arbitrary status changes.
-
-### Important business rules
-
+**Business rules:**
 - Only active events accept new questions.
 - Public users must not see pending or rejected questions.
 - Only authorised moderators can review questions.
-- Public endpoints must not expose internal user information or sensitive fields.
-- Validate ownership before allowing a creator to modify an event.
-- Use database constraints to protect important data relationships.
-- Use transactions when multiple related database operations must succeed or fail together.
+- Public endpoints must not expose internal user info or sensitive fields.
+- Validate ownership before letting a creator modify an event.
+- Use database constraints to protect relationships.
+- Use transactions for multiple related operations.
 
-If an implementation detail conflicts with the documented requirements, do not silently choose one. Report the conflict.
+See `docs/database-design.md` for schema, constraints, and migrations.
+
+If an implementation detail conflicts with documented requirements, report the conflict rather than silently choosing.
 
 ## 8. API and Error Handling
 
-Follow `api-design.md` as the API contract.
+Follow `docs/api_design.md` as the API contract.
 
-Use a consistent response structure.
+**Response structure:**
+- Success: `{ "success": true, "data": {} }`
+- Error: `{ "success": false, "error": { "code": "...", "message": "..." } }`
 
-Success:
+Use appropriate HTTP status codes; validate params and bodies; don't trust client-provided IDs/permissions; don't expose stack traces or DB errors; avoid raw DB records; return only required fields; keep error messages understandable.
 
-```json
-{
-  "success": true,
-  "data": {}
-}
-```
-
-Error:
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Invalid request."
-  }
-}
-```
-
-Guidelines:
-
-- Use appropriate HTTP status codes.
-- Validate request parameters and bodies.
-- Do not trust client-provided identifiers or permissions.
-- Do not expose stack traces, database errors, or internal implementation details.
-- Avoid returning raw database records.
-- Return only the fields required by the client.
-- Keep error messages understandable and consistent.
-
-Do not change existing API response formats without considering the impact on the frontend and documented API contract.
+Do not change API response formats without considering frontend impact.
 
 ## 9. Security Requirements
 
-Implement reasonable baseline security for a small MVP.
-
-At minimum:
-
-- Hash passwords using bcrypt or an equivalent established password-hashing library.
-- Never store plaintext passwords.
-- Protect moderator endpoints with authentication middleware.
-- Verify event ownership before allowing modifications.
-- Validate and constrain user input.
-- Use parameterised database queries or a safe ORM/query builder.
-- Avoid exposing sensitive information in public responses.
-- Keep secrets in environment variables.
-- Do not commit `.env` files or credentials.
-- Apply basic rate limiting to public question submission where practical.
-
-Do not implement custom cryptographic algorithms or authentication mechanisms.
-
-A browser-issued participant key for optional voting is only a weak duplicate-vote deterrent. Do not describe it as reliable identity verification.
+- Hash passwords with bcrypt; never store plaintext.
+- Protect moderator endpoints with auth middleware.
+- Verify event ownership before modifications.
+- Validate and constrain input.
+- Use parameterised queries.
+- Avoid exposing sensitive info in public responses.
+- Keep secrets in env vars; never commit `.env` or credentials.
+- Rate-limit public question submission where practical.
+- No custom crypto or auth mechanisms.
+- Browser voter key is a weak duplicate-vote deterrent, not identity verification.
 
 ## 10. Coding Standards
 
-Write code that another developer can understand without needing to reverse-engineer AI-generated abstractions.
+Write code that another developer can understand without reverse-engineering AI abstractions.
 
-### General rules
-
-- Use TypeScript types appropriately.
-- Prefer clear and descriptive names.
-- Keep functions focused.
-- Avoid unnecessarily large files and functions.
-- Avoid duplicated business logic.
-- Handle expected errors explicitly.
-- Avoid unexplained magic values.
-- Remove unused code and dependencies.
-- Do not leave debugging statements in production code.
-- Add comments for non-obvious decisions, not for every line.
-
-### TypeScript
-
-- Avoid `any` unless there is a clear reason.
-- Prefer explicit types for API contracts and important domain objects.
-- Avoid unnecessary type assertions.
-- Do not suppress TypeScript errors just to make the build pass.
-
-### Database
-
-- Use migrations or a consistent schema-management approach.
-- Define primary keys and foreign keys.
-- Add unique constraints where required.
-- Add indexes for important query patterns.
-- Avoid storing information that can be safely derived unless there is a reason.
-- Keep database queries understandable.
-
-### Dependencies
-
-Before adding a dependency:
-
-1. Check whether the project already has a suitable solution.
-2. Explain why the new dependency is useful.
-3. Consider its maintenance and complexity.
-4. Prefer established, lightweight dependencies.
-
-Do not add a library for functionality that can be implemented clearly with the existing stack.
+- Use TypeScript types appropriately; avoid `any` unless justified.
+- Clear, descriptive names; keep functions focused.
+- Avoid duplicated business logic; handle expected errors explicitly.
+- No unexplained magic values; remove unused code/dependencies.
+- No debug statements in production; comment non-obvious decisions only.
+- Explicit types for API contracts; no unnecessary type assertions.
+- Don't suppress TS errors to make the build pass.
+- Migrations for schema; primary/foreign keys; unique constraints; indexes.
+- Before adding a dependency: check existing solutions, explain value, consider maintenance, prefer lightweight established libs.
 
 ## 11. Testing Requirements
 
-Testing is part of implementation, not an optional final step.
+Testing is part of implementation, not optional.
 
-For each task:
+For each task: identify success and failure cases; test business rules; test auth/authz boundaries; test DB interactions; run existing tests; run build/type-check.
 
-- Identify the important success cases.
-- Identify relevant failure cases.
-- Test important business rules.
-- Test authentication and authorisation boundaries.
-- Test database interactions where applicable.
-- Run the relevant existing tests.
-- Run the build or type-check when appropriate.
+**Prioritise:** question submission, submission to inactive events, status transitions, public visibility restrictions, moderator auth, event ownership, invalid input, duplicate voting (polls).
 
-Prioritise tests for:
+**Safeguard:** integration tests need a `*_test` database and `TEST_DATABASE_URL`; without it they skip.
 
-- Question submission.
-- Submission to inactive events.
-- Question status transitions.
-- Public visibility restrictions.
-- Moderator authentication.
-- Event ownership.
-- Invalid input.
-- Duplicate voting, if polls are implemented.
+Do not claim tests passed unless executed; do not weaken/delete tests to pass.
 
-Do not claim tests passed unless they were actually executed and the results were observed.
+See `docs/testing strategy.md` for testing levels and coverage.
 
-Do not weaken or delete tests simply to make an implementation pass.
+## 12. Docker and Runtime
 
-If a test cannot be executed, state why.
+Runnable via Docker Compose: frontend, backend, PostgreSQL.
 
-## 12. Docker and Runtime Requirements
+- Env vars for configuration; include `.env.example`.
+- Persistent named volume for PostgreSQL.
+- Service dependencies/startup handled; clear port mappings.
+- No hardcoded production credentials.
+- Usable DB init/migration process.
 
-The application should be runnable using Docker Compose.
+Reviewer flow: `git clone`, `cp .env.example .env`, `docker compose up --build`. Verify these commands against the actual implementation before presenting them. Running in Docker does not mean production-ready.
 
-Expected services:
-
-- Frontend
-- Backend
-- PostgreSQL
-
-Guidelines:
-
-- Use environment variables for configuration.
-- Include an `.env.example`.
-- Use a persistent named volume for PostgreSQL.
-- Ensure service dependencies and startup behaviour are handled appropriately.
-- Provide clear port mappings.
-- Do not hardcode production credentials.
-- Provide a usable database initialisation or migration process.
-
-The intended reviewer experience is approximately:
-
-```bash
-git clone <repository-url>
-cd <project-directory>
-cp .env.example .env
-docker compose up --build
-```
-
-These commands must be verified against the actual implementation before being presented as working instructions.
-
-Do not claim that the application is production-ready merely because it runs in Docker.
+See `docker-compose.yml`.
 
 ## 13. Required AI Agent Workflow
 
-For every implementation task, follow this process.
+For every task:
 
-### Step 1 — Understand
+**Step 1 — Understand.** Read docs and inspect code. Identify requested behaviour, requirements, existing implementation, dependencies, impact.
 
-Read the relevant documentation and inspect the existing code.
+**Step 2 — Plan.** Identify files to change, steps, business rules, risks, tests. (Concise plan for small changes is fine.)
 
-Identify:
+**Step 3 — Implement.** Only the requested task. Small, focused changes. Don't rewrite unrelated modules.
 
-- The requested behaviour.
-- Relevant requirements.
-- Existing implementation.
-- Dependencies.
-- Potential impact on other modules.
+**Step 4 — Verify.** Tests, type check, build, lint, manual check. Review for correctness and side effects.
 
-### Step 2 — Plan
+**Step 5 — Report.** What changed, which files, decisions, tests run, results, limitations, items needing approval.
 
-Before making substantial changes, provide a short implementation plan.
-
-The plan should identify:
-
-- Files likely to change.
-- Main implementation steps.
-- Relevant business rules.
-- Potential risks.
-- Tests to add or update.
-
-For a very small change, a concise plan is sufficient.
-
-### Step 3 — Implement
-
-Implement only the requested task.
-
-Prefer small, focused changes.
-
-Do not rewrite unrelated modules or refactor the entire application without approval.
-
-### Step 4 — Verify
-
-Run relevant checks, such as:
-
-- Unit tests.
-- Integration tests.
-- Type checking.
-- Linting.
-- Build.
-- Manual verification when appropriate.
-
-Review the implementation for correctness and unintended side effects.
-
-### Step 5 — Report
-
-At the end of the task, report:
-
-1. What was implemented.
-2. Which files were changed.
-3. Important design decisions.
-4. Tests and commands executed.
-5. Actual test results.
-6. Known limitations or remaining work.
-7. Any decisions that require human approval.
+See `docs/submission_plan.md` for the AI-assisted development workflow.
 
 ## 14. Decision-Making Rules
 
-You may make small implementation decisions independently when they:
+**You may decide independently:** small decisions that follow existing architecture, don't change behaviour, don't add major deps, and don't create security/data risks.
 
-- Follow the existing architecture.
-- Do not change product behaviour.
-- Do not introduce significant dependencies.
-- Do not create security or data-integrity risks.
+**Ask the human before:** changing the stack, adding major deps/infrastructure, changing DB schema affecting data/APIs, changing business rules, expanding scope, new architectural patterns, security trade-offs, removing functionality/tests.
 
-Ask the human developer before:
-
-- Changing the technology stack.
-- Introducing a new major dependency or infrastructure component.
-- Changing the database schema in a way that affects existing data or APIs.
-- Changing documented business rules.
-- Expanding the product scope.
-- Introducing a new architectural pattern.
-- Making security-sensitive trade-offs.
-- Removing existing functionality or tests.
-
-When requirements are ambiguous:
-
-1. Explain the ambiguity.
-2. State the reasonable options.
-3. Recommend the simplest option consistent with the project.
-4. Ask for clarification if the choice materially affects behaviour or architecture.
+**When ambiguous:** explain the ambiguity, state options, recommend the simplest consistent option, ask if it materially affects behaviour.
 
 Do not silently invent requirements.
 
 ## 15. Code Review and Independent Evaluation
 
-Generated code must be reviewed critically.
+Review generated code critically: correctness, business-rule compliance, security, error handling, data integrity, code organisation, maintainability, test quality, unnecessary complexity.
 
-When asked to review code, inspect:
-
-- Correctness.
-- Business-rule compliance.
-- Security.
-- Error handling.
-- Data integrity.
-- Code organisation.
-- Maintainability.
-- Test quality.
-- Unnecessary complexity.
-
-Do not approve code merely because it compiles or passes a happy-path test.
-
-When identifying an issue, explain:
-
-- What the issue is.
-- Why it matters.
-- How it could affect the application.
-- A practical correction.
-
-Prefer specific, actionable findings over vague comments.
+Do not approve merely because it compiles or passes a happy-path test. Explain issues: what it is, why it matters, how it affects the app, and a practical correction. Prefer specific, actionable findings.
 
 ## 16. Time and Scope Discipline
 
-This project has a limited development budget.
+Limited development budget. Prioritise:
 
-Prioritise in this order:
-
-1. A working end-to-end Q&A workflow.
+1. Working end-to-end Q&A workflow.
 2. Correct business rules and data persistence.
 3. Basic security and access control.
 4. Automated tests for important behaviour.
@@ -600,47 +210,22 @@ Prioritise in this order:
 7. Optional real-time functionality.
 8. Optional polls.
 
-If time becomes limited, reduce optional features rather than compromising core correctness.
-
-Do not spend excessive time on:
-
-- Elaborate UI animations.
-- Over-engineered abstractions.
-- Premature optimisation.
-- Infrastructure unrelated to the MVP.
-- Unnecessary documentation expansion.
-- Features that are not part of the agreed requirements.
+Reduce optional features rather than compromising core correctness. Don't spend excessive time on elaborate UI animations, over-engineered abstractions, premature optimisation, unrelated infrastructure, unnecessary documentation, or unagreed features.
 
 ## 17. Definition of Done
 
-A task is complete only when:
+A task is complete when:
 
-- Its acceptance criteria are satisfied.
-- The implementation follows the documented architecture.
-- Relevant business rules are enforced.
-- Appropriate tests have been added or updated.
-- Relevant tests have actually been executed.
-- No known critical regression has been introduced.
-- The code is readable and maintainable.
-- Remaining limitations are documented.
+- Acceptance criteria satisfied.
+- Follows documented architecture.
+- Business rules enforced.
+- Tests added/updated and actually executed.
+- No critical regression.
+- Code readable and maintainable.
+- Limitations documented.
 
-The overall MVP is ready for submission when:
-
-- A creator can authenticate and create an event.
-- An audience member can submit a question.
-- The question is persisted.
-- A moderator can review and update its status.
-- Public users can see only approved or answered questions.
-- The application runs using the documented Docker Compose workflow.
-- Core automated tests pass.
-- The README accurately explains setup, execution, and limitations.
+MVP ready when: creator can auth/create event; audience can submit question; question persisted; moderator can review/update status; public sees only approved/answered; app runs via Docker Compose; core tests pass; README accurate.
 
 ## 18. Final Principle
 
-Build the simplest system that correctly satisfies the requirements.
-
-Do not optimise for the amount of code generated.
-
-Optimise for:
-
-**Correctness, understandable architecture, maintainable code, meaningful tests, and a working result that the human developer can confidently explain.**
+Build the simplest system that correctly satisfies the requirements. Optimise for correctness, understandable architecture, maintainable code, meaningful tests, and a working result the human developer can confidently explain — not for volume of code.
